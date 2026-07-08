@@ -452,6 +452,147 @@ a {
   margin-top: 8px;
 }
 
+/* ---------- Kart bağlantısı ---------- */
+.book-link {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: inherit;
+}
+
+/* ---------- Kitap Detay Sayfası ---------- */
+.loading,
+.detail-wrap .loading {
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+.detail-wrap {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.back-link {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 0;
+  margin-bottom: 18px;
+  transition: color 0.15s ease;
+}
+.back-link:hover {
+  color: var(--primary);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.detail-cover-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 90px;
+}
+
+.detail-cover {
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface-2);
+  box-shadow: var(--shadow);
+}
+.detail-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.detail-cover-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 5rem;
+}
+
+.badge-lg {
+  position: static;
+  align-self: flex-start;
+  font-size: 0.82rem;
+  padding: 6px 14px;
+}
+
+.detail-info-col {
+  min-width: 0;
+}
+.detail-title {
+  margin: 0 0 6px;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+.detail-author {
+  margin: 0 0 18px;
+  color: var(--primary);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.detail-ozet {
+  margin: 0 0 24px;
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--text-muted);
+  line-height: 1.6;
+  padding-left: 16px;
+  border-left: 3px solid var(--primary);
+}
+
+.detail-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.meta-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.meta-value {
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.detail-section {
+  margin-top: 8px;
+}
+.detail-aciklama {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--text);
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 760px) {
   .profile-grid {
@@ -459,5 +600,18 @@ a {
   }
   .header-user {
     display: none;
+  }
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .detail-cover-col {
+    position: static;
+    max-width: 240px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .detail-title {
+    font-size: 1.6rem;
   }
 }
