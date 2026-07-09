@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import ThemeToggle from "@/components/ThemeToggle";
 
 export default function Header() {
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, isAdmin, user, logout } = useAuth();
   const router = useRouter();
 
   function handleLogout() {
@@ -27,6 +27,11 @@ export default function Header() {
           {isAuthenticated && (
             <>
               <span className="header-user">Merhaba, {user.ad}</span>
+              {isAdmin && (
+                <Link href="/admin" className="btn btn-ghost">
+                  Admin Panel
+                </Link>
+              )}
               <Link href="/profile" className="btn btn-ghost">
                 Profilim
               </Link>

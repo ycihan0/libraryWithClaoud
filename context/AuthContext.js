@@ -10,6 +10,7 @@ import {
   addUser,
   updateUser,
   getUsers,
+  seedAdmin,
 } from "@/lib/storage";
 import { hashPassword, verifyPassword } from "@/lib/hash";
 
@@ -19,8 +20,9 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true); // ilk oturum kontrolü tamamlanana kadar
 
-  // İlk yüklemede localStorage'daki oturumu geri yükle
+  // İlk yüklemede yönetici hesabını garanti et, ardından oturumu geri yükle
   useEffect(() => {
+    seedAdmin();
     const activeId = getSession();
     if (activeId !== null) {
       const found = findUserById(activeId);
@@ -70,6 +72,7 @@ export function AuthProvider({ children }) {
       dogumYili: yil,
       kullaniciAdi,
       sifreHash: hashPassword(sifre),
+      rol: "user",
     };
     addUser(newUser);
     return { ok: true };
@@ -82,7 +85,7 @@ export function AuthProvider({ children }) {
     }
     setSession(found.id);
     setUser(found);
-    return { ok: true };
+    return { ok: true, rol: found.rol || "user" };
   }
 
   function logout() {
@@ -110,6 +113,7 @@ export function AuthProvider({ children }) {
     user,
     loading,
     isAuthenticated: !!user,
+    isAdmin: user?.rol === "admin",
     register,
     login,
     logout,

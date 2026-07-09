@@ -6,12 +6,20 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const router = useRouter();
 
+  const [mod, setMod] = useState("user"); // "user" | "admin"
   const [kullaniciAdi, setKullaniciAdi] = useState("");
   const [sifre, setSifre] = useState("");
   const [error, setError] = useState("");
+
+  const isAdminMod = mod === "admin";
+
+  function switchMod(next) {
+    setMod(next);
+    setError("");
+  }
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -27,14 +35,48 @@ export default function LoginPage() {
       setError(res.error);
       return;
     }
-    router.push("/");
+
+    if (isAdminMod) {
+      if (res.rol !== "admin") {
+        // Admin sekmesinden giren admin değilse oturumu geri al
+        logout();
+        setError("Bu hesap yönetici değil.");
+        return;
+      }
+      router.push("/admin");
+    } else {
+      router.push("/");
+    }
   }
 
   return (
     <div className="auth-wrap">
-      <div className="card">
-        <h1 className="auth-title">Giriş Yap</h1>
-        <p className="auth-sub">Hesabınıza giriş yaparak devam edin.</p>
+      <div className={`card ${isAdminMod ? "admin-theme" : ""}`}>
+        <div className="auth-tabs">
+          <button
+            type="button"
+            className={`auth-tab ${!isAdminMod ? "active" : ""}`}
+            onClick={() => switchMod("user")}
+          >
+            👤 Kullanıcı Girişi
+          </button>
+          <button
+            type="button"
+            className={`auth-tab ${isAdminMod ? "active" : ""}`}
+            onClick={() => switchMod("admin")}
+          >
+            🛡️ Admin Girişi
+          </button>
+        </div>
+
+        <h1 className="auth-title">
+          {isAdminMod ? "Yönetici Girişi" : "Giriş Yap"}
+        </h1>
+        <p className="auth-sub">
+          {isAdminMod
+            ? "Yönetim paneline erişmek için yönetici hesabınızla giriş yapın."
+            : "Hesabınıza giriş yaparak devam edin."}
+        </p>
 
         {error && <div className="form-error">{error}</div>}
 
@@ -63,13 +105,19 @@ export default function LoginPage() {
           </div>
 
           <button type="submit" className="btn btn-primary btn-block">
-            Giriş Yap
+            {isAdminMod ? "Yönetici Olarak Giriş Yap" : "Giriş Yap"}
           </button>
         </form>
 
-        <p className="auth-alt">
-          Hesabınız yok mu? <Link href="/register">Kayıt Ol</Link>
-        </p>
+        {!isAdminMod ? (
+          <p className="auth-alt">
+            Hesabınız yok mu? <Link href="/register">Kayıt Ol</Link>
+          </p>
+        ) : (
+          <p className="auth-alt admin-hint">
+            Yalnızca yetkili yöneticiler giriş yapabilir.
+          </p>
+        )}
       </div>
     </div>
   );
