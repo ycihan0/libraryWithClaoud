@@ -5,6 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
+// Doğum yılı seçenekleri: bu yıldan 100 yıl geriye.
+const CURRENT_YEAR = new Date().getFullYear();
+const YEARS = Array.from({ length: 100 }, (_, i) => CURRENT_YEAR - i);
+
 export default function RegisterPage() {
   const { register } = useAuth();
   const router = useRouter();
@@ -13,9 +17,12 @@ export default function RegisterPage() {
     ad: "",
     soyad: "",
     tc: "",
+    dogumYili: "",
     kullaniciAdi: "",
     sifre: "",
   });
+  const [sozlesmeKabul, setSozlesmeKabul] = useState(false);
+  const [showSozlesme, setShowSozlesme] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -28,7 +35,12 @@ export default function RegisterPage() {
     setError("");
     setSuccess("");
 
-    const res = register(form);
+    if (!sozlesmeKabul) {
+      setError("Devam etmek için kullanıcı sözleşmesini kabul etmelisiniz.");
+      return;
+    }
+
+    const res = register({ ...form, sozlesmeKabul });
     if (!res.ok) {
       setError(res.error);
       return;
@@ -78,6 +90,23 @@ export default function RegisterPage() {
           </div>
 
           <div className="field">
+            <label htmlFor="dogumYili">Doğum Yılı</label>
+            <select
+              id="dogumYili"
+              className="input"
+              value={form.dogumYili}
+              onChange={update("dogumYili")}
+            >
+              <option value="">Yıl seçin</option>
+              {YEARS.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
             <label htmlFor="kullaniciAdi">Kullanıcı Adı</label>
             <input
               id="kullaniciAdi"
@@ -100,7 +129,29 @@ export default function RegisterPage() {
             />
           </div>
 
-          <button type="submit" className="btn btn-primary btn-block">
+          <label className="checkbox-row">
+            <input
+              type="checkbox"
+              checked={sozlesmeKabul}
+              onChange={(e) => setSozlesmeKabul(e.target.checked)}
+            />
+            <span>
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => setShowSozlesme(true)}
+              >
+                Kullanıcı Sözleşmesi
+              </button>
+              ’ni okudum ve kabul ediyorum.
+            </span>
+          </label>
+
+          <button
+            type="submit"
+            className="btn btn-primary btn-block"
+            disabled={!sozlesmeKabul}
+          >
             Kayıt Ol
           </button>
         </form>
@@ -108,6 +159,76 @@ export default function RegisterPage() {
         <p className="auth-alt">
           Zaten hesabınız var mı? <Link href="/login">Giriş Yap</Link>
         </p>
+      </div>
+
+      {showSozlesme && (
+        <SozlesmeModal
+          onClose={() => setShowSozlesme(false)}
+          onAccept={() => {
+            setSozlesmeKabul(true);
+            setShowSozlesme(false);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function SozlesmeModal({ onClose, onAccept }) {
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h2>Kullanıcı Sözleşmesi</h2>
+          <button className="modal-close" onClick={onClose} aria-label="Kapat">
+            ×
+          </button>
+        </div>
+
+        <div className="modal-body">
+          <p>
+            İşbu Kullanıcı Sözleşmesi, Kütüphane uygulamasını (“Uygulama”)
+            kullanan üyeler (“Kullanıcı”) ile Uygulama arasındaki hak ve
+            yükümlülükleri düzenler. Kayıt olarak aşağıdaki şartları kabul etmiş
+            sayılırsınız.
+          </p>
+          <h3>1. Üyelik Koşulları</h3>
+          <p>
+            Kullanıcı, kayıt sırasında verdiği bilgilerin doğru ve güncel
+            olduğunu kabul eder. Uygulamaya yalnızca 18 yaşını doldurmuş kişiler
+            üye olabilir.
+          </p>
+          <h3>2. Kullanım Kuralları</h3>
+          <p>
+            Kullanıcı, ödünç aldığı kitapları belirlenen sürede iade etmekle
+            yükümlüdür. Uygulama yalnızca kişisel ve eğitim amaçlı kullanım için
+            sunulmaktadır.
+          </p>
+          <h3>3. Kişisel Veriler</h3>
+          <p>
+            Kayıt bilgileri yalnızca üyelik işlemleri için kullanılır ve bu demo
+            uygulamada verileriniz tarayıcınızın yerel deposunda (localStorage)
+            tutulur; üçüncü kişilerle paylaşılmaz.
+          </p>
+          <h3>4. Sorumluluk</h3>
+          <p>
+            Uygulama bir tanıtım/demo amaçlı geliştirilmiştir. Kullanıcı,
+            hizmeti kendi sorumluluğunda kullandığını kabul eder.
+          </p>
+          <p>
+            Bu sözleşmeyi kabul ederek yukarıdaki tüm maddeleri okuduğunuzu ve
+            onayladığınızı beyan edersiniz.
+          </p>
+        </div>
+
+        <div className="modal-foot">
+          <button className="btn btn-outline" onClick={onClose}>
+            Kapat
+          </button>
+          <button className="btn btn-primary" onClick={onAccept}>
+            Okudum, Kabul Ediyorum
+          </button>
+        </div>
       </div>
     </div>
   );

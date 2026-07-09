@@ -30,18 +30,30 @@ export function AuthProvider({ children }) {
     setLoading(false);
   }, []);
 
-  function register({ ad, soyad, tc, kullaniciAdi, sifre }) {
+  function register({ ad, soyad, tc, dogumYili, kullaniciAdi, sifre, sozlesmeKabul }) {
     ad = String(ad ?? "").trim();
     soyad = String(soyad ?? "").trim();
     tc = String(tc ?? "").trim();
     kullaniciAdi = String(kullaniciAdi ?? "").trim();
     sifre = String(sifre ?? "");
+    const yil = Number(dogumYili);
 
-    if (!ad || !soyad || !tc || !kullaniciAdi || !sifre) {
+    if (!ad || !soyad || !tc || !dogumYili || !kullaniciAdi || !sifre) {
       return { ok: false, error: "Lütfen tüm alanları doldurun." };
     }
     if (sifre.length < 4) {
       return { ok: false, error: "Şifre en az 4 karakter olmalı." };
+    }
+    if (!yil || Number.isNaN(yil)) {
+      return { ok: false, error: "Lütfen doğum yılınızı seçin." };
+    }
+    // 18 yaş kontrolü — yalnızca yıl bilgisine göre.
+    const yas = new Date().getFullYear() - yil;
+    if (yas < 18) {
+      return { ok: false, error: "18 yaşından küçükler kayıt olamaz." };
+    }
+    if (!sozlesmeKabul) {
+      return { ok: false, error: "Kullanıcı sözleşmesini kabul etmelisiniz." };
     }
     if (findUserByUsername(kullaniciAdi)) {
       return { ok: false, error: "Bu kullanıcı adı zaten alınmış." };
@@ -55,6 +67,7 @@ export function AuthProvider({ children }) {
       ad,
       soyad,
       tc,
+      dogumYili: yil,
       kullaniciAdi,
       sifreHash: hashPassword(sifre),
     };
